@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Summary Navigation Test</title>
+</head>
+
+<body>
+    <h1>Testing Summary Navigation</h1>
+    <div id="log"></div>
+
+    <script>
+        // Open the application and test
+        function log(message) {
+            const logDiv = document.getElementById('log');
+            logDiv.innerHTML += '<p>' + new Date().toLocaleTimeString() + ': ' + message + '</p>';
+        }
+
+        log('Test page loaded');
+        log('Click the button below to open the retirement planning app in a new window');
+
+        const openButton = document.createElement('button');
+        openButton.textContent = 'Open Retirement Planning App';
+        openButton.onclick = function () {
+            window.open('../index.html#retirement', '_blank');
+            log('Opened app in new window - check console there for detailed logs');
+        };
+        document.body.appendChild(openButton);
+    </script>
+</body>
+
+</html>

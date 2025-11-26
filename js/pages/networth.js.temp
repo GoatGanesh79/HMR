@@ -1,0 +1,480 @@
+﻿// Net Worth Page
+console.log('NetworthPage script loaded');
+
+const NetworthPage = {
+    // Initialize networth page
+    render: function () {
+        try {
+            console.log('NetworthPage.render called');
+            const container = document.getElementById('page-networth');
+            if (!container) return;
+
+            const networthData = Storage.getNetworth();
+
+            container.innerHTML = `
+            <div class="dashboard-container">
+                <div class="dashboard-header">
+                    <h2>ðŸ’° Net Worth</h2>
+                    <p>Track your assets, liabilities, and net worth</p>
+                </div>
+
+                <div class="progress-indicator">
+                    <div class="progress-step completed">1</div>
+                    <div class="progress-line completed"></div>
+                    <div class="progress-step active">2</div>
+                    <div class="progress-line"></div>
+                    <div class="progress-step">3</div>
+                    <div class="progress-line"></div>
+                    <div class="progress-step">4</div>
+                    <div class="progress-line"></div>
+                    <div class="progress-step">5</div>
+                </div>
+
+                <form id="networth-form">
+                    <!-- Financial Assets -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>ðŸ“Š Financial Assets</h3>
+                            <p>Mutual funds, stocks, bonds, FD, PF, PPF, savings, etc.</p>
+                        </div>
+                        
+                        <div id="financial-assets-container">
+                            <!-- Dynamic financial assets will be rendered here -->
+                        </div>
+                        
+                        <button type="button" class="btn btn-secondary" onclick="NetworthPage.addFinancialAsset()">
+                            âž• Add Financial Asset
+                        </button>
+                        
+                        <div style="margin-top: var(--spacing-lg); padding: var(--spacing-md); background: rgba(16, 185, 129, 0.1); border-radius: var(--radius-md);">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <strong style="color: var(--text-primary);">Total Financial Assets:</strong>
+                                <strong style="color: var(--success-color); font-size: var(--font-size-xl);" id="total-financial-assets">â‚¹0</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Physical Assets -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>ðŸ  Physical Assets</h3>
+                            <p>Real estate, gold, vehicles, etc.</p>
+                        </div>
+                        
+                        <div id="physical-assets-container">
+                            <!-- Dynamic physical assets will be rendered here -->
+                        </div>
+                        
+                        <button type="button" class="btn btn-secondary" onclick="NetworthPage.addPhysicalAsset()">
+                            âž• Add Physical Asset
+                        </button>
+                        
+                        <div style="margin-top: var(--spacing-lg); padding: var(--spacing-md); background: rgba(16, 185, 129, 0.1); border-radius: var(--radius-md);">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <strong style="color: var(--text-primary);">Total Physical Assets:</strong>
+                                <strong style="color: var(--success-color); font-size: var(--font-size-xl);" id="total-physical-assets">â‚¹0</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Liabilities -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>ðŸ“‰ Liabilities</h3>
+                            <p>Loans, credit cards, and other liabilities</p>
+                        </div>
+                        
+                        <div id="liabilities-container">
+                            <!-- Dynamic liabilities will be rendered here -->
+                        </div>
+                        
+                        <button type="button" class="btn btn-secondary" onclick="NetworthPage.addLiability()">
+                            âž• Add Liability
+                        </button>
+                        
+                        <div style="margin-top: var(--spacing-lg); padding: var(--spacing-md); background: rgba(239, 68, 68, 0.1); border-radius: var(--radius-md);">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <strong style="color: var(--text-primary);">Total Liabilities:</strong>
+                                <strong style="color: var(--error-color); font-size: var(--font-size-xl);" id="total-liabilities">â‚¹0</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Net Worth Summary -->
+                    <div class="card" style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(16, 185, 129, 0.1) 100%); border-color: var(--success-color);">
+                        <div class="card-header">
+                            <h3>ðŸ“ˆ Net Worth Summary</h3>
+                        </div>
+                        
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-label">Total Assets</div>
+                                <div class="stat-value success" id="total-assets">â‚¹0</div>
+                            </div>
+                            
+                            <div class="stat-card">
+                                <div class="stat-label">Total Liabilities</div>
+                                <div class="stat-value warning" id="total-liabilities-display">â‚¹0</div>
+                            </div>
+                            
+                            <div class="stat-card" style="grid-column: span 2;">
+                                <div class="stat-label">Net Worth</div>
+                                <div class="stat-value" id="net-worth" style="font-size: var(--font-size-4xl); color: var(--success-color);">â‚¹0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Financial Asset Allocation Details -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>ðŸ“Š Financial Asset Allocation</h3>
+                            <p>Detailed breakdown of your financial assets by category</p>
+                        </div>
+                        
+                        <div id="financial-allocation-container" style="margin-top: var(--spacing-lg);">
+                            <!-- Financial asset allocation will be rendered here -->
+                        </div>
+                    </div>
+
+                    <!-- Asset Allocation -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>ðŸŽ¯ Overall Asset Allocation</h3>
+                            <p>Financial vs Physical Assets</p>
+                        </div>
+                        
+                        <div id="asset-allocation-container" style="margin-top: var(--spacing-lg);">
+                            <!-- Asset allocation will be rendered here -->
+                        </div>
+                    </div>
+
+                    <!-- Navigation -->
+                    <div class="page-navigation">
+                        <button type="button" class="btn btn-secondary" onclick="window.location.hash='#budget'">
+                            â† Back
+                        </button>
+                        <div class="nav-btn-group">
+                            <button type="button" class="btn btn-secondary" onclick="NetworthPage.saveDraft()">
+                                ðŸ’¾ Save Draft
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                Continue â†’
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            `;
+
+            this.setupEventListeners();
+            this.renderFinancialAssets();
+            this.renderPhysicalAssets();
+            this.renderLiabilities();
+            this.calculateNetworth();
+        } catch (error) {
+            console.error('Error in NetworthPage.render:', error);
+            const container = document.getElementById('page-networth');
+            if (container) {
+                container.innerHTML = `<div class="error-message">Error loading page: ${error.message}</div>`;
+            }
+        }
+    },
+
+    // Setup event listeners
+    setupEventListeners: function () {
+        const form = document.getElementById('networth-form');
+        if (form) {
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                this.saveAndContinue();
+            });
+        }
+    },
+
+    // Render financial assets
+    renderFinancialAssets: function () {
+        try {
+            const container = document.getElementById('financial-assets-container');
+            if (!container) return;
+
+            const networthData = Storage.getNetworth();
+            const assets = networthData.financialAssets || [];
+
+            if (assets.length === 0) {
+                container.innerHTML = '<p style="color: var(--text-muted); text-align: center; padding: var(--spacing-lg);">No financial assets added yet. Click "Add Financial Asset" below.</p>';
+                return;
+            }
+
+            const categories = ['Gold', 'Equity', 'Debt', 'Saving', 'Crypto'];
+
+            let html = '';
+            assets.forEach((asset, index) => {
+                // Generate options HTML separately
+                const optionsHtml = categories.map(cat => {
+                    const isSelected = asset.category === cat ? 'selected' : '';
+                    return `<option value="${cat}" ${isSelected}>${cat}</option>`;
+                }).join('');
+
+                html += `
+                    <div class="asset-item" data-index="${index}" style="display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: var(--spacing-md); align-items: end; padding: var(--spacing-md); background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-color); border-radius: var(--radius-md); margin-bottom: var(--spacing-md);">
+                        <div class="input-group" style="margin: 0;">
+                            <label style="font-size: var(--font-size-xs);">Category</label>
+                            <select class="financial-asset-category" 
+                                    data-index="${index}"
+                                    style="width: 100%; padding: var(--spacing-sm) var(--spacing-md); background: rgba(31, 41, 55, 0.5); border: 2px solid var(--border-color); border-radius: var(--radius-md); color: var(--text-primary); cursor: pointer;">
+                                <option value="">Select Category</option>
+                                ${optionsHtml}
+                            </select>
+                        </div>
+
+                        <div class="input-group" style="margin: 0;">
+                            <label style="font-size: var(--font-size-xs);">Asset Name</label>
+                            <input type="text" 
+                                   class="financial-asset-name" 
+                                   data-index="${index}"
+                                   value="${asset.name || ''}"
+                                   placeholder="e.g., Mutual Fund, Stocks, FD"
+                                   style="width: 100%; padding: var(--spacing-sm) var(--spacing-md); background: rgba(31, 41, 55, 0.5); border: 2px solid var(--border-color); border-radius: var(--radius-md); color: var(--text-primary);">
+                        </div>
+                        
+                        <div class="input-group" style="margin: 0;">
+                            <label style="font-size: var(--font-size-xs);">Value (â‚¹)</label>
+                            <input type="text" 
+                                   class="financial-asset-value" 
+                                   data-index="${index}"
+                                   value="${asset.value || ''}"
+                                   placeholder="0"
+                                   style="width: 100%; padding: var(--spacing-sm) var(--spacing-md); background: rgba(31, 41, 55, 0.5); border: 2px solid var(--border-color); border-radius: var(--radius-md); color: var(--text-primary);">
+                        </div>
+                        
+                        <button type="button" 
+                                class="btn btn-danger btn-sm" 
+                                onclick="NetworthPage.removeFinancialAsset(${index})"
+                                style="margin-bottom: 0;">
+                            ðŸ—‘ï¸ Remove
+                        </button>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+
+            // Setup event listeners for inputs
+            this.setupCategoryDropdowns('.financial-asset-category');
+            this.setupNameInputs('.financial-asset-name');
+            this.setupCurrencyFormatting('.financial-asset-value');
+        } catch (error) {
+            console.error('Error in renderFinancialAssets:', error);
+        }
+    },
+
+    // Render physical assets
+    renderPhysicalAssets: function () {
+        const container = document.getElementById('physical-assets-container');
+        if (!container) return;
+
+        const networthData = Storage.getNetworth();
+        const assets = networthData.physicalAssets || [];
+
+        if (assets.length === 0) {
+            container.innerHTML = '<p style="color: var(--text-muted); text-align: center; padding: var(--spacing-lg);">No physical assets added yet. Click "Add Physical Asset" below.</p>';
+            return;
+        }
+
+        let html = '';
+        assets.forEach((asset, index) => {
+            html += `
+                <div class="asset-item" data-index="${index}" style="display: grid; grid-template-columns: 1fr 1fr auto; gap: var(--spacing-md); align-items: center; padding: var(--spacing-md); background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-color); border-radius: var(--radius-md); margin-bottom: var(--spacing-md);">
+                    <div class="input-group" style="margin: 0;">
+                        <label style="font-size: var(--font-size-xs);">Asset Name</label>
+                        <input type="text" 
+                               class="physical-asset-name" 
+                               data-index="${index}"
+                               value="${asset.name || ''}"
+                               placeholder="e.g., House, Gold, Vehicle"
+                               style="width: 100%; padding: var(--spacing-sm) var(--spacing-md); background: rgba(31, 41, 55, 0.5); border: 2px solid var(--border-color); border-radius: var(--radius-md); color: var(--text-primary);">
+                    </div>
+                    
+                    <div class="input-group" style="margin: 0;">
+                        <label style="font-size: var(--font-size-xs);">Value (â‚¹)</label>
+                        <input type="text" 
+                               class="physical-asset-value" 
+                               data-index="${index}"
+                               value="${asset.value || ''}"
+                               placeholder="0"
+                               style="width: 100%; padding: var(--spacing-sm) var(--spacing-md); background: rgba(31, 41, 55, 0.5); border: 2px solid var(--border-color); border-radius: var(--radius-md); color: var(--text-primary);">
+                    </div>
+                    
+                    <button type="button" 
+                            class="btn btn-danger btn-sm" 
+                            onclick="NetworthPage.removePhysicalAsset(${index})"
+                            style="align-self: flex-end;">
+                        ðŸ—‘ï¸ Remove
+                    </button>
+                </div>
+            `;
+        });
+
+        container.innerHTML = html;
+
+        // Setup event listeners for inputs
+        this.setupNameInputs('.physical-asset-name');
+        this.setupCurrencyFormatting('.physical-asset-value');
+    },
+
+    // Render liabilities
+    renderLiabilities: function () {
+        const container = document.getElementById('liabilities-container');
+        if (!container) return;
+
+        const networthData = Storage.getNetworth();
+        const liabilities = networthData.liabilities || [];
+
+        if (liabilities.length === 0) {
+            container.innerHTML = '<p style="color: var(--text-muted); text-align: center; padding: var(--spacing-lg);">No liabilities added yet. Click "Add Liability" below.</p>';
+            return;
+        }
+
+        let html = '';
+        liabilities.forEach((liability, index) => {
+            html += `
+                <div class="liability-item" data-index="${index}" style="display: grid; grid-template-columns: 1fr 1fr auto; gap: var(--spacing-md); align-items: center; padding: var(--spacing-md); background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-color); border-radius: var(--radius-md); margin-bottom: var(--spacing-md);">
+                    <div class="input-group" style="margin: 0;">
+                        <label style="font-size: var(--font-size-xs);">Liability Name</label>
+                        <input type="text" 
+                               class="liability-name" 
+                               data-index="${index}"
+                               value="${liability.name || ''}"
+                               placeholder="e.g., Home Loan, Car Loan, Credit Card"
+                               style="width: 100%; padding: var(--spacing-sm) var(--spacing-md); background: rgba(31, 41, 55, 0.5); border: 2px solid var(--border-color); border-radius: var(--radius-md); color: var(--text-primary);">
+                    </div>
+                    
+                    <div class="input-group" style="margin: 0;">
+                        <label style="font-size: var(--font-size-xs);">Amount (â‚¹)</label>
+                        <input type="text" 
+                               class="liability-value" 
+                               data-index="${index}"
+                               value="${liability.value || ''}"
+                               placeholder="0"
+                               style="width: 100%; padding: var(--spacing-sm) var(--spacing-md); background: rgba(31, 41, 55, 0.5); border: 2px solid var(--border-color); border-radius: var(--radius-md); color: var(--text-primary);">
+                    </div>
+                    
+                    <button type="button" 
+                            class="btn btn-danger btn-sm" 
+                            onclick="NetworthPage.removeLiability(${index})"
+                            style="align-self: flex-end;">
+                        ðŸ—‘ï¸ Remove
+                    </button>
+                </div>
+            `;
+        });
+
+        container.innerHTML = html;
+
+        // Setup event listeners for inputs
+        this.setupNameInputs('.liability-name');
+        this.setupCurrencyFormatting('.liability-value');
+    },
+
+    // Setup category dropdown listeners
+    setupCategoryDropdowns: function (selector) {
+        const dropdowns = document.querySelectorAll(selector);
+        dropdowns.forEach(dropdown => {
+            dropdown.addEventListener('change', () => {
+                this.saveDraft(true); // Auto-save on change
+                this.calculateNetworth(); // Recalculate to update allocation
+            });
+        });
+    },
+
+    // Setup name input listeners
+    setupNameInputs: function (selector) {
+        const inputs = document.querySelectorAll(selector);
+        inputs.forEach(input => {
+            input.addEventListener('blur', () => {
+                this.saveDraft(true); // Auto-save on blur
+            });
+        });
+    },
+
+    // Setup currency formatting for inputs
+    setupCurrencyFormatting: function (selector) {
+        const inputs = document.querySelectorAll(selector);
+        inputs.forEach(input => {
+            input.addEventListener('blur', (e) => {
+                const value = Utils.parseCurrency(e.target.value);
+                if (value > 0) {
+                    e.target.value = Utils.formatNumber(value);
+                }
+                this.saveDraft(true); // Auto-save on blur
+                this.calculateNetworth();
+            });
+
+            input.addEventListener('focus', (e) => {
+                const value = Utils.parseCurrency(e.target.value);
+                if (value > 0) {
+                    e.target.value = value;
+                }
+            });
+
+            input.addEventListener('input', () => {
+                this.calculateNetworth();
+            });
+        });
+    },
+
+    // Add financial asset
+    addFinancialAsset: function () {
+        const networthData = Storage.getNetworth();
+        networthData.financialAssets = networthData.financialAssets || [];
+        networthData.financialAssets.push({ name: '', value: 0, category: '' });
+        Storage.saveNetworth(networthData);
+        this.renderFinancialAssets();
+        this.calculateNetworth();
+    },
+
+    // Remove financial asset
+    removeFinancialAsset: function (index) {
+        const networthData = Storage.getNetworth();
+        networthData.financialAssets.splice(index, 1);
+        Storage.saveNetworth(networthData);
+        this.renderFinancialAssets();
+        this.calculateNetworth();
+    },
+
+    // Add physical asset
+    addPhysicalAsset: function () {
+        const networthData = Storage.getNetworth();
+        networthData.physicalAssets = networthData.physicalAssets || [];
+        networthData.physicalAssets.push({ name: '', value: 0 });
+        Storage.saveNetworth(networthData);
+        this.renderPhysicalAssets();
+        this.calculateNetworth();
+    },
+
+    // Remove physical asset
+    removePhysicalAsset: function (index) {
+        const networthData = Storage.getNetworth();
+        networthData.physicalAssets.splice(index, 1);
+        Storage.saveNetworth(networthData);
+        this.renderPhysicalAssets();
+        this.calculateNetworth();
+    },
+
+    // Add liability
+    addLiability: function () {
+        const networthData = Storage.getNetworth();
+        networthData.liabilities = networthData.liabilities || [];
+        networthData.liabilities.push({ name: '', value: 0 });
+        Storage.saveNetworth(networthData);
+        this.renderLiabilities();
+        this.calculateNetworth();
+    },
+
+    // Remove liability
+    removeLiability: function (index) {
+        const networthData = Storage.getNetworth();
+        networthData.liabilities.splice(index, 1);
+        Storage.saveNetworth(networthData);
+        this.renderLiabilities();
+        this.calculateNetworth();

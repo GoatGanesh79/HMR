@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="My FinPlan - Personal Financial Planner for India. Plan your budget, goals, insurance, and retirement with smart calculations.">
+    <title>My FinPlan - Personal Financial Planner</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loader"></div>
+        <p>Loading...</p>
+    </div>
+
+    <!-- Main App Container -->
+    <div id="app" class="app-container">
+        <!-- Header (shown after login) -->
+        <header id="app-header" class="app-header" style="display: none;">
+            <div class="header-content">
+                <div class="logo">
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M16 2L3 9V14C3 22 9 28 16 30C23 28 29 22 29 14V9L16 2Z" fill="url(#logo-gradient)" />
+                        <path d="M11 16L14 19L21 12" stroke="white" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                        <defs>
+                            <linearGradient id="logo-gradient" x1="3" y1="2" x2="29" y2="30"
+                                gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#667eea" />
+                                <stop offset="1" stop-color="#764ba2" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <h1>My FinPlan</h1>
+                </div>
+                <div class="header-info">
+                    <span id="user-phone" class="user-info"></span>
+                    <button id="logout-btn" class="btn btn-secondary btn-sm">Logout</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Page Container -->
+        <main id="page-container" class="page-container">
+            <!-- Auth Pages -->
+            <div id="page-register" class="page auth-page" style="display: none;">
+                <div class="auth-container">
+                    <div class="auth-card">
+                        <div class="auth-header">
+                            <svg width="64" height="64" viewBox="0 0 32 32" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 2L3 9V14C3 22 9 28 16 30C23 28 29 22 29 14V9L16 2Z"
+                                    fill="url(#logo-gradient-auth)" />
+                                <path d="M11 16L14 19L21 12" stroke="white" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" />
+                                <defs>
+                                    <linearGradient id="logo-gradient-auth" x1="3" y1="2" x2="29" y2="30"
+                                        gradientUnits="userSpaceOnUse">
+                                        <stop stop-color="#667eea" />
+                                        <stop offset="1" stop-color="#764ba2" />
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                            <h2>Welcome to My FinPlan</h2>
+                            <p>Your personal financial planning companion</p>
+                        </div>
+
+                        <form id="register-form" class="auth-form">
+                            <div class="form-group">
+                                <label for="register-name">Full Name</label>
+                                <input type="text" id="register-name" class="form-input"
+                                    placeholder="Enter your full name" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="register-phone">Phone Number</label>
+                                <input type="tel" id="register-phone" class="form-input" placeholder="+91 XXXXX XXXXX"
+                                    pattern="[0-9]{10}" required>
+                                <small class="form-help">Enter 10-digit mobile number</small>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-block">
+                                Register & Get OTP
+                            </button>
+                        </form>
+
+                        <div class="auth-footer">
+                            Already registered? <a href="#login" class="link">Login here</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-otp" class="page auth-page" style="display: none;">
+                <div class="auth-container">
+                    <div class="auth-card">
+                        <div class="auth-header">
+                            <div class="otp-icon">🔐</div>
+                            <h2>Verify OTP</h2>
+                            <p>Enter the 6-digit code sent to <strong id="otp-phone-display"></strong></p>
+                        </div>
+
+                        <div id="otp-display" class="otp-display">
+                            <p>Your OTP Code:</p>
+                            <div class="otp-code" id="generated-otp">123456</div>
+                            <small>For demo purposes, the OTP is displayed above</small>
+                        </div>
+
+                        <form id="otp-form" class="auth-form">
+                            <div class="form-group">
+                                <label for="otp-input">Enter OTP</label>
+                                <input type="text" id="otp-input" class="form-input otp-input" placeholder="000000"
+                                    maxlength="6" pattern="[0-9]{6}" required>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-block">
+                                Verify OTP
+                            </button>
+
+                            <button type="button" id="resend-otp" class="btn btn-secondary btn-block">
+                                Resend OTP
+                            </button>
+                        </form>
+
+                        <div class="auth-footer">
+                            <a href="#register" class="link">← Back to Registration</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-login" class="page auth-page" style="display: none;">
+                <div class="auth-container">
+                    <div class="auth-card">
+                        <div class="auth-header">
+                            <svg width="64" height="64" viewBox="0 0 32 32" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 2L3 9V14C3 22 9 28 16 30C23 28 29 22 29 14V9L16 2Z"
+                                    fill="url(#logo-gradient-login)" />
+                                <path d="M11 16L14 19L21 12" stroke="white" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" />
+                                <defs>
+                                    <linearGradient id="logo-gradient-login" x1="3" y1="2" x2="29" y2="30"
+                                        gradientUnits="userSpaceOnUse">
+                                        <stop stop-color="#667eea" />
+                                        <stop offset="1" stop-color="#764ba2" />
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                            <h2>Welcome Back</h2>
+                            <p>Login to access your financial plan</p>
+                        </div>
+
+                        <form id="login-form" class="auth-form">
+                            <div class="form-group">
+                                <label for="login-phone">Phone Number</label>
+                                <input type="tel" id="login-phone" class="form-input" placeholder="+91 XXXXX XXXXX"
+                                    pattern="[0-9]{10}" required>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-block">
+                                Login & Get OTP
+                            </button>
+                        </form>
+
+                        <div class="auth-footer">
+                            New user? <a href="#register" class="link">Register here</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Pages -->
+            <div id="page-budget" class="page" style="display: none;"></div>
+            <div id="page-goals" class="page" style="display: none;"></div>
+            <div id="page-insurance" class="page" style="display: none;"></div>
+            <div id="page-retirement" class="page" style="display: none;"></div>
+            <div id="page-networth" class="page" style="display: none;"></div>
+            <div id="page-summary" class="page" style="display: none;"></div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/utils.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/calculator.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/pages/budget.js"></script>
+    <script src="js/pages/goals.js"></script>
+    <script src="js/pages/insurance.js"></script>
+    <script src="js/pages/retirement.js"></script>
+    <script src="js/pages/networth.js?v=3"></script>
+    <script src="js/pages/summary.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
