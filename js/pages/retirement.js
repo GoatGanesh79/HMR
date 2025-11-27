@@ -16,16 +16,17 @@ const RetirementPage = {
                 </div>
 
                 <div class="progress-indicator">
-                    <div class="progress-step completed">1</div>
+                    <div class="progress-step completed" data-label="Budget" onclick="window.location.hash='#budget'" title="Budget">💰</div>
                     <div class="progress-line completed"></div>
-                    <div class="progress-step completed">2</div>
+                    <div class="progress-step completed" data-label="Net Worth" onclick="window.location.hash='#networth'" title="Net Worth">🏛️</div>
                     <div class="progress-line completed"></div>
-                    <div class="progress-step completed">3</div>
+                    <div class="progress-step completed" data-label="Goals" onclick="window.location.hash='#goals'" title="Goals">🎯</div>
                     <div class="progress-line completed"></div>
-                    <div class="progress-step completed">4</div>
+                    <div class="progress-step completed" data-label="Insurance" onclick="window.location.hash='#insurance'" title="Insurance">🛡️</div>
                     <div class="progress-line completed"></div>
-                    <div class="progress-step active">5</div>
+                    <div class="progress-step active" data-label="Retirement" onclick="window.location.hash='#retirement'" title="Retirement">🏖️</div>
                 </div>
+
 
                 <form id="retirement-form">
                     <div class="card">

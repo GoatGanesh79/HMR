@@ -153,7 +153,19 @@ const Auth = {
         };
 
         Storage.saveSession(session);
+
+        // Restore user data if available (but NEVER delete existing data during login!)
+        const dataRestored = Storage.loadUserData(phone);
+
+        // Always ensure profile is saved/updated
         Storage.saveProfile({ name, phone });
+
+        if (dataRestored) {
+            console.log('Restored user data from backup for:', phone);
+        } else {
+            console.log('No backup data found for:', phone, '- keeping current workspace');
+        }
+
         Storage.clearOTP();
 
         // Clear temporary session storage
@@ -230,13 +242,26 @@ const Auth = {
 
     // Logout
     logout: function () {
-        if (confirm('Are you sure you want to logout?')) {
+        try {
+            // Backup current user data before logout
+            const user = Storage.getCurrentUser();
+            if (user && user.phone) {
+                Storage.saveUserData(user.phone);
+            }
+
+            Storage.clearActiveData(); // Clear active view
             Storage.clearSession();
             Utils.showToast('Logged out successfully', 'success');
             setTimeout(() => {
                 window.location.hash = '#login';
                 window.location.reload();
             }, 500);
+        } catch (error) {
+            console.error('Logout error:', error);
+            // Force logout even if backup fails
+            Storage.clearSession();
+            window.location.hash = '#login';
+            window.location.reload();
         }
     },
 

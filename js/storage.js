@@ -268,6 +268,48 @@ const Storage = {
         return this.getUser(phone) !== null;
     },
 
+    // User Data Management - Multi-user support
+    saveUserData: function (phone) {
+        if (!phone) return false;
+        const userData = {
+            budget: this.load(this.KEYS.BUDGET_DATA),
+            goals: this.load(this.KEYS.GOALS_DATA),
+            insurance: this.load(this.KEYS.INSURANCE_DATA),
+            retirement: this.load(this.KEYS.RETIREMENT_DATA),
+            networth: this.load(this.KEYS.NETWORTH_DATA),
+            summary: this.load(this.KEYS.SUMMARY_DATA),
+            profile: this.load(this.KEYS.USER_PROFILE)
+        };
+        return this.save('finplan_user_' + phone, userData);
+    },
+
+    loadUserData: function (phone) {
+        if (!phone) return false;
+        const userData = this.load('finplan_user_' + phone);
+        if (userData) {
+            // Restore all data
+            if (userData.budget) this.save(this.KEYS.BUDGET_DATA, userData.budget);
+            if (userData.goals) this.save(this.KEYS.GOALS_DATA, userData.goals);
+            if (userData.insurance) this.save(this.KEYS.INSURANCE_DATA, userData.insurance);
+            if (userData.retirement) this.save(this.KEYS.RETIREMENT_DATA, userData.retirement);
+            if (userData.networth) this.save(this.KEYS.NETWORTH_DATA, userData.networth);
+            if (userData.summary) this.save(this.KEYS.SUMMARY_DATA, userData.summary);
+            if (userData.profile) this.save(this.KEYS.USER_PROFILE, userData.profile);
+            return true;
+        }
+        return false;
+    },
+
+    clearActiveData: function () {
+        this.remove(this.KEYS.BUDGET_DATA);
+        this.remove(this.KEYS.GOALS_DATA);
+        this.remove(this.KEYS.INSURANCE_DATA);
+        this.remove(this.KEYS.RETIREMENT_DATA);
+        this.remove(this.KEYS.NETWORTH_DATA);
+        this.remove(this.KEYS.SUMMARY_DATA);
+        this.remove(this.KEYS.USER_PROFILE);
+    },
+
     // Export all data
     exportData: function () {
         const allData = {};

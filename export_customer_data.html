@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Export Tool</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f0f9ff;
+        }
+
+        h1 {
+            color: #1e40af;
+        }
+
+        .btn {
+            background: #3b82f6;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+        }
+
+        .btn:hover {
+            background: #2563eb;
+        }
+
+        .output {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .success {
+            color: #059669;
+            font-weight: bold;
+        }
+
+        .info {
+            background: #dbeafe;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #3b82f6;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>📦 Customer Data Export Tool</h1>
+
+    <div class="info">
+        <strong>Purpose:</strong> Export all customer financial planning data to a markdown file for backup and
+        recovery.
+        <br><br>
+        <strong>What gets exported:</strong>
+        <ul>
+            <li>User Profile</li>
+            <li>Budget Data</li>
+            <li>Net Worth (Assets & Liabilities)</li>
+            <li>Financial Goals</li>
+            <li>Insurance Planning</li>
+            <li>Retirement Planning</li>
+        </ul>
+    </div>
+
+    <button class="btn" onclick="exportAllUserData()">📥 Export All User Data</button>
+    <button class="btn" onclick="exportCurrentUser()">📋 Export Current User Only</button>
+    <button class="btn" onclick="clearOutput()">🗑️ Clear Output</button>
+
+    <div id="output" class="output"></div>
+
+    <script>
+        function formatCurrency(value) {
+            return '₹' + (value || 0).toLocaleString('en-IN');
+        }
+
+        function formatDate(timestamp) {
+            if (!timestamp) return 'N/A';
+            return new Date(timestamp).toLocaleString('en-IN');
+        }
+
+        function exportAllUserData() {
+            const output = document.getElementById('output');
+            const allData = {};
+
+            // Get all localStorage keys
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key.startsWith('finplan_')) {
+                    try {
+                        allData[key] = JSON.parse(localStorage.getItem(key));
+                    } catch (e) {
+                        allData[key] = localStorage.getItem(key);
+                    }
+                }
+            }
+
+            // Generate markdown
+            let markdown = generateMarkdown(allData);
+
+            output.textContent = markdown;
+
+            // Auto-download
+            downloadMarkdown(markdown, 'customer_data_backup_all_users.md');
+        }
+
+        function exportCurrentUser() {
+            const output = document.getElementById('output');
+
+            // Get current session
+            const sessionData = localStorage.getItem('finplan_session');
+            if (!sessionData) {
+                output.textContent = '❌ No active session found. Please login first.';
+                return;
+            }
+
+            const session = JSON.parse(sessionData);
+            const phone = session.phone;
+
+            const userData = {
+                session: session,
+                profile: JSON.parse(localStorage.getItem('finplan_profile') || '{}'),
+                budget: JSON.parse(localStorage.getItem('finplan_budget') || '{}'),
+                networth: JSON.parse(localStorage.getItem('finplan_networth') || '{}'),
+                goals: JSON.parse(localStorage.getItem('finplan_goals') || '[]'),
+                insurance: JSON.parse(localStorage.getItem('finplan_insurance') || '{}'),
+                retirement: JSON.parse(localStorage.getItem('finplan_retirement') || '{}'),
+                userBackup: JSON.parse(localStorage.getItem('finplan_user_' + phone) || '{}')
+            };
+
+            // Generate markdown
+            let markdown = generateUserMarkdown(userData, phone);
+
+            output.textContent = markdown;
+
+            // Auto-download
+            downloadMarkdown(markdown, `customer_data_backup_${phone}.md`);
+        }
+
+        function generateMarkdown(allData) {
+            let md = `# 📊 HMR Financial Planning - Complete Data Backup\n\n`;
+            md += `**Exported:** ${new Date().toLocaleString('en-IN')}\n\n`;
+            md += `---\n\n`;
+
+            // List all users
+            const users = Object.keys(allData).filter(k => k.startsWith('finplan_user_'));
+            md += `## 👥 Users Found: ${users.length}\n\n`;
+
+            users.forEach(userKey => {
+                const phone = userKey.replace('finplan_user_', '');
+                const userData = allData[userKey];
+
+                md += `### User: ${phone}\n\n`;
+                md += generateUserDataSection(userData);
+                md += `\n---\n\n`;
+            });
+
+            // Current session data
+            if (allData['finplan_session']) {
+                md += `## 🔐 Current Session\n\n`;
+                md += '```json\n';
+                md += JSON.stringify(allData['finplan_session'], null, 2);
+                md += '\n```\n\n';
+            }
+
+            return md;
+        }
+
+        function generateUserMarkdown(userData, phone) {
+            let md = `# 📊 HMR Financial Planning - User Data Backup\n\n`;
+            md += `**User Phone:** ${phone}\n`;
+            md += `**Exported:** ${new Date().toLocaleString('en-IN')}\n\n`;
+            md += `---\n\n`;
+
+            md += generateUserDataSection(userData);
+
+            return md;
+        }
+
+        function generateUserDataSection(data) {
+            let md = '';
+
+            // Profile
+            if (data.profile && data.profile.name) {
+                md += `#### 👤 Profile\n`;
+                md += `- **Name:** ${data.profile.name}\n`;
+                md += `- **Phone:** ${data.profile.phone}\n\n`;
+            }
+
+            // Budget
+            if (data.budget && (data.budget.income || data.budget.expenses)) {
+                md += `#### 💰 Budget\n`;
+
+                if (data.budget.income) {
+                    const totalIncome = Object.values(data.budget.income).reduce((a, b) => a + (b || 0), 0);
+                    md += `**Income:** ${formatCurrency(totalIncome)}/month\n`;
+                    md += '```\n';
+                    Object.entries(data.budget.income).forEach(([key, value]) => {
+                        if (value > 0) md += `  ${key}: ${formatCurrency(value)}\n`;
+                    });
+                    md += '```\n\n';
+                }
+
+                if (data.budget.expenses) {
+                    const totalExpenses = Object.values(data.budget.expenses).reduce((a, b) => a + (b || 0), 0);
+                    md += `**Expenses:** ${formatCurrency(totalExpenses)}/month\n`;
+                    md += '```\n';
+                    Object.entries(data.budget.expenses).forEach(([key, value]) => {
+                        if (value > 0) md += `  ${key}: ${formatCurrency(value)}\n`;
+                    });
+                    md += '```\n\n';
+                }
+            }
+
+            // Net Worth
+            if (data.networth && (data.networth.physicalAssets || data.networth.financialAssets || data.networth.liabilities)) {
+                md += `#### 🏛️ Net Worth\n\n`;
+
+                if (data.networth.physicalAssets && data.networth.physicalAssets.length > 0) {
+                    md += `**Physical Assets:**\n`;
+                    data.networth.physicalAssets.forEach(asset => {
+                        md += `- ${asset.name}: ${formatCurrency(asset.value)}\n`;
+                    });
+                    md += '\n';
+                }
+
+                if (data.networth.financialAssets && data.networth.financialAssets.length > 0) {
+                    md += `**Financial Assets:**\n`;
+                    data.networth.financialAssets.forEach(asset => {
+                        md += `- ${asset.name} (${asset.category}): ${formatCurrency(asset.value)}\n`;
+                    });
+                    md += '\n';
+                }
+
+                if (data.networth.liabilities && data.networth.liabilities.length > 0) {
+                    md += `**Liabilities:**\n`;
+                    data.networth.liabilities.forEach(liability => {
+                        md += `- ${liability.name}: ${formatCurrency(liability.value)}\n`;
+                    });
+                    md += '\n';
+                }
+            }
+
+            // Goals
+            if (data.goals && Array.isArray(data.goals) && data.goals.length > 0) {
+                md += `#### 🎯 Financial Goals (${data.goals.length})\n\n`;
+                data.goals.forEach((goal, idx) => {
+                    md += `${idx + 1}. **${goal.name}**\n`;
+                    md += `   - Amount Required: ${formatCurrency(goal.amountRequired)}\n`;
+                    md += `   - Allocated: ${formatCurrency(goal.allocatedAmount)}\n`;
+                    md += `   - Timeline: ${goal.years} years\n`;
+                    md += `   - Include in Insurance: ${goal.includeInInsurance ? 'Yes' : 'No'}\n\n`;
+                });
+            }
+
+            // Insurance
+            if (data.insurance && Object.keys(data.insurance).length > 0) {
+                md += `#### 🛡️ Insurance Planning\n`;
+                md += '```json\n';
+                md += JSON.stringify(data.insurance, null, 2);
+                md += '\n```\n\n';
+            }
+
+            // Retirement
+            if (data.retirement && Object.keys(data.retirement).length > 0) {
+                md += `#### 🏖️ Retirement Planning\n`;
+                if (data.retirement.currentAge) {
+                    md += `- Current Age: ${data.retirement.currentAge}\n`;
+                    md += `- Retirement Age: ${data.retirement.retirementAge}\n`;
+                    md += `- Life Expectancy: ${data.retirement.lifeExpectancy}\n`;
+                    md += `- Current Savings: ${formatCurrency(data.retirement.currentSavings)}\n`;
+                    md += `- Monthly Contribution: ${formatCurrency(data.retirement.monthlyContribution)}\n`;
+                    md += `- Pre-Retirement Return: ${data.retirement.preRetirementReturn}%\n`;
+                    md += `- Post-Retirement Return: ${data.retirement.postRetirementReturn}%\n`;
+                    md += `- Post-Retirement Inflation: ${data.retirement.postRetirementInflation}%\n\n`;
+                }
+            }
+
+            return md;
+        }
+
+        function downloadMarkdown(content, filename) {
+            const blob = new Blob([content], { type: 'text/markdown' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            document.getElementById('output').innerHTML =
+                `<span class="success">✅ Data exported successfully!</span>\n\n` +
+                `<strong>File:</strong> ${filename}\n\n` +
+                `<em>The file has been downloaded to your Downloads folder.</em>\n\n` +
+                `---\n\n` +
+                content;
+        }
+
+        function clearOutput() {
+            document.getElementById('output').textContent = '';
+        }
+    </script>
+</body>
+
+</html>

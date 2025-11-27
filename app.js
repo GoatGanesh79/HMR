@@ -32,6 +32,9 @@ const App = {
         // Initial route
         this.handleRoute();
 
+        // CRITICAL: Setup auto-backup to prevent data loss
+        this.setupDataProtection();
+
         // Hide loading screen
         setTimeout(() => {
             const loadingScreen = document.getElementById('loading-screen');
@@ -39,6 +42,47 @@ const App = {
                 loadingScreen.classList.add('hidden');
             }
         }, 500);
+    },
+
+    // Setup data protection mechanisms
+    setupDataProtection: function () {
+        if (!Auth.isAuthenticated()) return;
+
+        const user = Auth.getCurrentUser();
+        if (!user || !user.phone) return;
+
+        // Auto-backup every 2 minutes
+        setInterval(() => {
+            if (Auth.isAuthenticated()) {
+                const currentUser = Auth.getCurrentUser();
+                if (currentUser && currentUser.phone) {
+                    Storage.saveUserData(currentUser.phone);
+                    console.log('Auto-backup completed for:', currentUser.phone);
+                }
+            }
+        }, 120000); // 2 minutes
+
+        // Backup before page unload (close/refresh)
+        window.addEventListener('beforeunload', () => {
+            if (Auth.isAuthenticated()) {
+                const currentUser = Auth.getCurrentUser();
+                if (currentUser && currentUser.phone) {
+                    Storage.saveUserData(currentUser.phone);
+                    console.log('Emergency backup before unload');
+                }
+            }
+        });
+
+        // Backup when tab loses focus (user switches tabs)
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && Auth.isAuthenticated()) {
+                const currentUser = Auth.getCurrentUser();
+                if (currentUser && currentUser.phone) {
+                    Storage.saveUserData(currentUser.phone);
+                    console.log('Backup on visibility change');
+                }
+            }
+        });
     },
 
     // Setup routing
